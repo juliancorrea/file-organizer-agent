@@ -5,6 +5,7 @@ body{font:15px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#
 input{width:60%;padding:.5rem}button{padding:.5rem 1rem}
 #tools{list-style:none;padding:0;font:13px ui-monospace,monospace}
 #tools li{padding:.3rem .5rem;border-bottom:1px solid #eee}.done::before{content:"✓ ";color:green}.run::before{content:"… "}
+.card{border:2px solid #c80;border-radius:6px;padding:.75rem;margin:.75rem 0;background:#fff8ec}.card button{margin-right:.5rem}
 .phase{font-weight:600;margin-top:1rem}.err{color:#b00}#summary{white-space:pre-wrap;margin-top:1rem}
 </style>
 <h1>File Organizer Agent</h1>
@@ -13,6 +14,16 @@ input{width:60%;padding:.5rem}button{padding:.5rem 1rem}
 <div id="out"></div><ul id="tools"></ul><div id="summary"></div>
 <script>
 const $=id=>document.getElementById(id), items={};
+function showApproval(m){
+  const card=document.createElement('div');card.className='card';
+  const p=document.createElement('p');p.textContent='Approve moving "'+(m.args&&m.args.from)+'" into Confidential/? (it is named env/*key or contains API keys)';
+  const yes=document.createElement('button'),no=document.createElement('button');yes.textContent='Approve';no.textContent='Deny';
+  const answer=async allow=>{yes.disabled=no.disabled=true;
+    await fetch('/api/approve',{method:'POST',body:JSON.stringify({id:m.id,allow})});
+    card.querySelector('p').textContent+=allow?' — approved':' — denied'};
+  yes.onclick=()=>answer(true);no.onclick=()=>answer(false);
+  card.append(p,yes,no);$('out').append(card);
+}
 $('go').onclick=async()=>{
   if(!confirm('This moves the loose files in '+$('dir').value+' into subfolders. Existing subfolders are left untouched. Continue?'))return;
   $('go').disabled=true;$('out').textContent='';$('tools').textContent='';$('summary').textContent='';
@@ -30,7 +41,8 @@ $('go').onclick=async()=>{
         else if(m.type==='summary')$('summary').textContent=m.text;
         else if(m.type==='tool_start'){const li=document.createElement('li');li.className='run';
           li.textContent=m.name+' '+JSON.stringify(m.args);items[m.id]=li;$('tools').append(li)}
-        else if(m.type==='tool_done'&&items[m.id])items[m.id].className='done';}}
+        else if(m.type==='tool_done'&&items[m.id])items[m.id].className='done';
+        else if(m.type==='approval')showApproval(m);}}
   }catch(e){add('Error: '+e.message,'err')}
   $('go').disabled=false;
 };

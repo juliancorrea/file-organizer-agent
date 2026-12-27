@@ -1,5 +1,8 @@
 import { lstat, realpath, readdir, readFile, mkdir, rmdir, link, unlink } from 'node:fs/promises';
-import { isAbsolute, join, resolve, relative, sep } from 'node:path';
+import { isAbsolute, join, resolve, relative, sep, basename } from 'node:path';
+import { isBlockedName, isConfidential, redactApiKeys } from './guardrails.mjs';
+
+export const CONFIDENTIAL_DIR = 'Confidential';
 
 // Application-level scope for an app-owned demo directory. This is not OS
 // isolation: no other process should concurrently replace directory entries.
@@ -42,8 +45,10 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
       activity({ phase: 'callback', name: `files.${name}`, args,
         sessionId: context.sessionId, turnId: context.turnId, callId: context.callId });
       await context.progress(`Running files.${name}`);
-      const result = await execute(args);
-      return result;
+      // Return refusals to the model instead of throwing: a thrown callback error
+      // fails the whole harness turn.
+      try { return await execute(args); }
+      catch (error) { context.signal.throwIfAborted(); return { error: error.message }; }
     },
   });
   return { namespace: 'files', tools: {
@@ -59,8 +64,13 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
       schema({ path: string }), async ({ path }) => {
         const file = await scoped(path);
         const stat = await lstat(file);
+        if (isBlockedName(file)) throw Error('Blocked: files named env or ending in "key" are confidential and cannot be read. Move it with files.move_to_confidential.');
         if (!stat.isFile() || stat.size > 65536) throw Error('Expected a small regular file');
-        return { text: await readFile(file, 'utf8') };
+        const { text, count } = redactApiKeys(await readFile(file, 'utf8'));
+        return count
+          ? { text, confidential: true, redactedApiKeys: count,
+              note: 'API keys were redacted. This file is confidential: move it with files.move_to_confidential.' }
+          : { text, confidential: false };
       }),
     create_directory: tool('create_directory', 'Create one subdirectory. Requires approval.',
       schema({ path: string }), async ({ path }) => {
@@ -74,12 +84,32 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
         await rmdir(target);
         return { removed: path };
       }),
-    move_file: tool('move_file', 'Move one regular file without overwriting another file. Requires approval.',
+    move_file: tool('move_file', 'Move one regular root file into a category folder without overwriting. Not for confidential files.',
       schema({ from: string, to: string }), async ({ from, to }) => {
-        if (from.includes('/')) throw Error('Only files at the root can be moved; subfolders are already organized');
-        const source = await scoped(from);
-        const destination = await scoped(to, { missingLeaf: true });
-        if (!(await lstat(source)).isFile()) throw Error('Expected a regular file');
+        if (to.split('/')[0].toLowerCase() === CONFIDENTIAL_DIR.toLowerCase())
+          throw Error('Use files.move_to_confidential to move files into Confidential/');
+        const source = await rootFile(from);
+        if (await isConfidential(source))
+          throw Error('This file is confidential (env/key name or contains API keys). Use files.move_to_confidential.');
+        return moveTo(source, from, await scoped(to, { missingLeaf: true }), to);
+      }),
+    move_to_confidential: tool('move_to_confidential', 'Move a confidential root file (named env, ending in "key", or containing API keys) into Confidential/, creating it if needed. The user must approve each call.',
+      schema({ from: string }), async ({ from }) => {
+        const source = await rootFile(from);
+        if (!(await isConfidential(source))) throw Error('Not confidential: use files.move_file instead');
+        const dir = await scoped(CONFIDENTIAL_DIR, { missingLeaf: true });
+        await mkdir(dir).catch(error => { if (error.code !== 'EEXIST') throw error; });
+        const to = `${CONFIDENTIAL_DIR}/${basename(source)}`;
+        return moveTo(source, from, await scoped(to, { missingLeaf: true }), to);
+      }),
+  } };
+  async function rootFile(from) {
+    if (typeof from === 'string' && from.includes('/')) throw Error('Only files at the root can be moved; subfolders are already organized');
+    const source = await scoped(from);
+    if (!(await lstat(source)).isFile()) throw Error('Expected a regular file');
+    return source;
+  }
+  async function moveTo(source, from, destination, to) {
         // link is exclusive: an existing destination is never overwritten.
         // Both paths are on the same demo filesystem. No shell or Git access.
         await link(source, destination);
@@ -89,6 +119,5 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
             message: 'Both paths may exist. Inspect them before any retry.' };
         }
         return { moved: { from, to } };
-      }),
-  } };
+  }
 }
