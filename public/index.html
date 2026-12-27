@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Organizer Agent</title>
+<style>
+body{font:15px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222}
+input{width:60%;padding:.5rem}button{padding:.5rem 1rem}
+#tools{list-style:none;padding:0;font:13px ui-monospace,monospace}
+#tools li{padding:.3rem .5rem;border-bottom:1px solid #eee}.done::before{content:"✓ ";color:green}.run::before{content:"… "}
+.phase{font-weight:600;margin-top:1rem}.err{color:#b00}#summary{white-space:pre-wrap;margin-top:1rem}
+</style>
+<h1>File Organizer Agent</h1>
+<p>Directory (inside your home folder):</p>
+<input id="dir" value="Downloads/"> <button id="go">Organize</button>
+<div id="out"></div><ul id="tools"></ul><div id="summary"></div>
+<script>
+const $=id=>document.getElementById(id), items={};
+$('go').onclick=async()=>{
+  if(!confirm('This moves the loose files in '+$('dir').value+' into subfolders. Existing subfolders are left untouched. Continue?'))return;
+  $('go').disabled=true;$('out').textContent='';$('tools').textContent='';$('summary').textContent='';
+  const add=(t,c)=>{const d=document.createElement('div');d.className=c||'';d.textContent=t;$('out').append(d)};
+  try{
+    const r=await fetch('/api/organize',{method:'POST',body:JSON.stringify({directory:$('dir').value})});
+    if(!r.ok)throw Error(await r.text());
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
+        if(m.type==='phase')add(m.text,'phase');
+        else if(m.type==='log')add(m.text);
+        else if(m.type==='error')add('Error: '+m.text,'err');
+        else if(m.type==='done')add(m.text,'phase');
+        else if(m.type==='summary')$('summary').textContent=m.text;
+        else if(m.type==='tool_start'){const li=document.createElement('li');li.className='run';
+          li.textContent=m.name+' '+JSON.stringify(m.args);items[m.id]=li;$('tools').append(li)}
+        else if(m.type==='tool_done'&&items[m.id])items[m.id].className='done';}}
+  }catch(e){add('Error: '+e.message,'err')}
+  $('go').disabled=false;
+};
+</script>
