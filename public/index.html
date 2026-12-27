@@ -6,235 +6,230 @@
 <title>File Organizer</title>
 <style>
 :root{
-  --bg:#f6f7f9;--surface:#fff;--surface-2:#f1f3f6;--border:#e3e6eb;--text:#1b1f24;--muted:#69707b;
-  --accent:#4f46e5;--accent-hover:#4338ca;--accent-soft:#eef0ff;
-  --ok:#15803d;--ok-soft:#e8f6ed;--warn:#b45309;--warn-soft:#fff6e6;--warn-border:#f3d29b;
-  --info:#1d4ed8;--info-soft:#eaf1ff;--info-border:#bcd0fb;--err:#b91c1c;--err-soft:#fdecec;
-  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --bg:#f7f6f2;--card:#fff;--soft:#f3f2ee;--line:#e8e6df;--text:#24272b;--muted:#7b7f86;--faint:#a3a6ab;
+  --green:#3f7a4f;--green-hover:#346843;--green-soft:#eef4ee;--green-line:#cfe0d1;
+  --amber:#9a6412;--amber-soft:#fbf4e6;--amber-line:#ecd9b2;--red:#a8382f;--red-soft:#fbeeec;
+  --shadow:0 1px 2px rgba(30,30,20,.04),0 8px 24px rgba(30,30,20,.05);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f1115;--surface:#171a21;--surface-2:#1e222b;--border:#2a2f3a;--text:#e7e9ee;--muted:#9097a3;
-  --accent:#7c74ff;--accent-hover:#958eff;--accent-soft:#25233f;
-  --ok:#4ade80;--ok-soft:#16281d;--warn:#fbbf24;--warn-soft:#2a2213;--warn-border:#5c4716;
-  --info:#7aa7ff;--info-soft:#16213a;--info-border:#2c4373;--err:#f87171;--err-soft:#2d1717;
-  --shadow:none;
+  --bg:#141513;--card:#1c1d1b;--soft:#232421;--line:#30322d;--text:#e9e8e3;--muted:#9a9c97;--faint:#73756f;
+  --green:#6fae7f;--green-hover:#82bf91;--green-soft:#1f2a21;--green-line:#2f4634;
+  --amber:#e0b062;--amber-soft:#2a2418;--amber-line:#4a3d22;--red:#e58a80;--red-soft:#2c1c1a;--shadow:none;
 }}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:820px;margin:0 auto;padding:40px 16px 64px}
-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none}
-.logo svg{width:24px;height:24px;color:#fff}
-h1{font-size:22px;margin:0;letter-spacing:-.01em}
-header p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:20px}
-label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.field{flex:1 1 280px;display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden}
-.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.field span{padding:0 4px 0 12px;color:var(--muted);font-family:var(--mono);font-size:14px}
-.field input{flex:1;border:0;background:transparent;color:var(--text);padding:11px 12px 11px 0;font:14px var(--mono);outline:none;min-width:0}
-button{font:inherit;font-size:14px;font-weight:600;border-radius:10px;border:1px solid transparent;padding:10px 18px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:56px 16px 72px}
+.intro{text-align:center;color:var(--muted);font-size:16px;max-width:560px;margin:0 auto 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:32px}
+.pick{display:flex;gap:16px;align-items:flex-start;margin-bottom:28px}
+.pick .tile{width:46px;height:46px;border-radius:12px;background:var(--green-soft);border:1px solid var(--green-line);display:grid;place-items:center;color:var(--green);flex:none}
+.pick h1{font-size:17px;margin:0 0 2px;font-weight:650}
+.pick p{margin:0;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1 1 260px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
+.field:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.field svg{color:var(--muted);flex:none}
+.field input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--text);font:15px inherit;padding:15px 0}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s,opacity .15s}
 button:disabled{opacity:.5;cursor:default}
-.primary{background:var(--accent);color:#fff}.primary:hover:not(:disabled){background:var(--accent-hover)}
-.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}.secondary:hover:not(:disabled){background:var(--surface-2)}
-.ghost{background:none;color:var(--muted);padding:6px 8px;font-weight:500;font-size:13px}.ghost:hover:not(:disabled){color:var(--text)}
-.hint{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px;flex-wrap:wrap}
-.confirm{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:14px;align-items:center;gap:12px;flex-wrap:wrap}
-.confirm.show{display:flex}.confirm p{margin:0;flex:1 1 240px}
-.status{display:none;margin-top:20px;align-items:center;gap:12px;flex-wrap:wrap}
-.status.show{display:flex}
-.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
-.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.err{background:var(--err-soft);color:var(--err)}
-.stats{display:flex;gap:16px;color:var(--muted);font-size:13px}.stats b{color:var(--text);font-variant-numeric:tabular-nums}
-.spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
-#prompts:empty{display:none}#prompts{margin-top:16px;display:grid;gap:12px}
-.prompt{border-radius:12px;padding:16px;border:1px solid}
-.prompt.approval{background:var(--warn-soft);border-color:var(--warn-border)}
-.prompt.question{background:var(--info-soft);border-color:var(--info-border)}
-.prompt h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
-.prompt.approval h3{color:var(--warn)}.prompt.question h3{color:var(--info)}
-.prompt p{margin:0 0 12px;font-size:14px}
-.prompt code{font-family:var(--mono);font-size:13px;background:var(--surface);padding:1px 6px;border-radius:6px;border:1px solid var(--border)}
+.go{display:inline-flex;align-items:center;gap:14px;background:var(--green);color:#fff;font-weight:600;padding:0 26px;min-height:52px}
+.go:hover:not(:disabled){background:var(--green-hover)}
+.plain{background:var(--card);border-color:var(--line);color:var(--text);padding:8px 16px;font-size:14px}
+.plain:hover:not(:disabled){background:var(--soft)}
+.local{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--faint)}
+.local span{display:inline-flex;align-items:center;gap:6px}
+.link{background:none;border:0;padding:0;color:var(--faint);font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.link:hover:not(:disabled){color:var(--text)}
+.confirm{display:none;margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:14px;align-items:center;gap:10px;flex-wrap:wrap}
+.confirm.show{display:flex}.confirm p{margin:0;flex:1 1 220px}
+.confirm .yes{background:var(--green);color:#fff;padding:8px 16px;font-size:14px;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0 24px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.head h2{margin:4px 0 0;font-size:17px;font-weight:650}
+.dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.dot.run::before{background:var(--green);animation:pulse 1.2s ease-in-out infinite}
+.dot.ok::before{background:var(--green)}.dot.err::before{background:var(--red)}.dot.wait::before{background:var(--amber)}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.dot.run::before{animation:none}}
+#prompts:empty{display:none}#prompts{display:grid;gap:10px;margin-bottom:12px}
+.prompt{border-radius:12px;padding:16px;border:1px solid var(--amber-line);background:var(--amber-soft)}
+.prompt.q{border-color:var(--green-line);background:var(--green-soft)}
+.prompt b{display:block;font-size:14px;margin-bottom:4px}
+.prompt p{margin:0 0 12px;font-size:14px;color:var(--text)}
+.prompt code{font:13px var(--mono);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 .prompt .actions{display:flex;gap:8px;flex-wrap:wrap}
-.prompt .result{font-size:13px;font-weight:600;color:var(--muted)}
-.options{display:grid;gap:8px}.options button{text-align:left;background:var(--surface);border-color:var(--info-border);color:var(--text);font-weight:500}
-.options button:hover:not(:disabled){border-color:var(--info)}
-.section{margin-top:24px}
-.section h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
-#timeline{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
-#timeline:empty{display:none}
-#timeline li{display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-top:1px solid var(--border);font-size:14px}
-#timeline li:first-child{border-top:0}
-.ico{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
-.ico svg{width:16px;height:16px}
-.body{flex:1;min-width:0}
-.title{font-weight:600}
-.detail{font-family:var(--mono);font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
-.state{flex:none;margin-top:6px;color:var(--muted)}.state.done{color:var(--ok)}
-li.note .title{font-weight:500;color:var(--muted)}
-li.error{background:var(--err-soft)}li.error .title{color:var(--err)}
-li.tool-move_to_confidential .ico,li.note.warn .ico{background:var(--warn-soft);color:var(--warn)}
-li.tool-memory .ico,li.tool-ask .ico{background:var(--info-soft);color:var(--info)}
-#summary{display:none;margin-top:24px}
-#summary.show{display:block}
-#summary .panel{border-left:4px solid var(--ok)}
-#summary h2{margin:0 0 6px;font-size:15px}
-#summary p{margin:0;white-space:pre-wrap;color:var(--text)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:opacity .2s,transform .2s;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%)}
+.prompt .ok{background:var(--green);color:#fff;padding:8px 16px;font-size:14px;font-weight:600}
+.prompt .opts{display:grid;gap:8px}.prompt .opts button{text-align:left}
+.prompt .result{font-size:13px;color:var(--muted)}
+.list{max-height:420px;overflow-y:auto;display:grid;gap:8px;padding-right:4px}
+.list:empty::after{content:"Activity will appear here once you start.";color:var(--faint);font-size:14px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.item .ic{width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--muted);flex:none}
+.item .tx{flex:1;min-width:0}
+.item .t{font-size:13.5px;font-weight:600}
+.item .d{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{font-size:12px;color:var(--faint);flex:none}
+.item.note{background:var(--soft);border-style:dashed}.item.note .t{font-weight:500;color:var(--muted)}
+.item.warn .ic{background:var(--amber-soft);color:var(--amber)}
+.item.error{background:var(--red-soft);border-color:transparent}.item.error .t{color:var(--red)}
+.item.lock .ic{background:var(--amber-soft);color:var(--amber)}
+.item.mem .ic{background:var(--green-soft);color:var(--green)}
+.summary{display:none;margin-top:14px;padding:16px 18px;border-radius:12px;background:var(--green-soft);color:var(--text);font-size:14px;white-space:pre-wrap}
+.summary.show{display:block}
+.steps{margin-top:56px;text-align:center}
+.steps .eyebrow{display:block;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:left}
+.grid div{font-size:13px;color:var(--muted)}
+.grid b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.grid span{font:12px var(--mono);color:var(--faint);margin-right:8px}
+@media (max-width:600px){.card{padding:22px}.grid{grid-template-columns:1fr}.go{flex:1;justify-content:center}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg></div>
-    <div>
-      <h1>File Organizer</h1>
-      <p>An agent sorts the loose files in a folder into tidy subfolders. Existing subfolders stay untouched.</p>
-    </div>
-  </header>
+  <p class="intro">Give your folder a fresh start. Your local AI organizer looks at every loose file and sorts it into thoughtful folders. What's already in a folder stays put.</p>
 
-  <section class="panel">
-    <label for="dir">Folder to organize</label>
-    <div class="row">
-      <div class="field"><span>~/</span><input id="dir" value="Downloads/" spellcheck="false" autocomplete="off"></div>
-      <button id="go" class="primary">Organize</button>
+  <section class="card">
+    <div class="pick">
+      <div class="tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+      <div><h1>Pick a folder to tidy up</h1><p>Choose a directory in your home folder to get started.</p></div>
     </div>
-    <div class="hint">
-      <span>Must be inside your home folder. Moves into <b>Confidential/</b> always ask you first.</span>
-      <button id="forget" class="ghost">Forget saved preferences</button>
+
+    <label for="dir">Directory path</label>
+    <div class="row">
+      <div class="field">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <input id="dir" value="Downloads/" spellcheck="false" autocomplete="off">
+      </div>
+      <button id="go" class="go">Organize <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+    </div>
+    <div class="local">
+      <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your files stay local. Moves into Confidential/ always ask you first.</span>
+      <button id="forget" class="link">Forget saved preferences</button>
     </div>
     <div id="confirm" class="confirm" role="alert">
-      <p>Move the loose files in <b id="confirmDir"></b> into subfolders?</p>
-      <button id="cancel" class="secondary">Cancel</button>
-      <button id="start" class="primary">Start</button>
+      <p>Sort the loose files in <b id="confirmDir"></b> into folders?</p>
+      <button id="cancel" class="plain">Cancel</button>
+      <button id="start" class="yes">Start</button>
     </div>
+
+    <hr>
+    <div class="head">
+      <div><div class="eyebrow">Live activity</div><h2 id="headline">Ready when you are</h2></div>
+      <span id="state" class="dot">Idle</span>
+    </div>
+    <div id="prompts"></div>
+    <div id="list" class="list"></div>
+    <div id="summary" class="summary"></div>
   </section>
 
-  <div id="status" class="status">
-    <span id="badge" class="badge"></span>
-    <div class="stats"><span><b id="nCalls">0</b> tool calls</span><span><b id="nMoved">0</b> moves</span><span><b id="nConf">0</b> confidential</span></div>
-  </div>
-
-  <div id="prompts"></div>
-
-  <div id="summary"><div class="panel"><h2>Summary</h2><p id="summaryText"></p></div></div>
-
-  <div class="section">
-    <h2 id="activityTitle" hidden>Activity</h2>
-    <ul id="timeline"></ul>
-  </div>
+  <section class="steps">
+    <span class="eyebrow">A calmer kind of cleanup</span>
+    <div class="grid">
+      <div><b><span>01</span>Look</b>The organizer lists your loose files and peeks inside only when a name isn't enough.</div>
+      <div><b><span>02</span>Make sense</b>It groups them the way you like, and remembers your preferences for next time.</div>
+      <div><b><span>03</span>Feel lighter</b>Everything lands in a folder. Anything sensitive waits for your OK.</div>
+    </div>
+  </section>
 </main>
 <div id="toast" class="toast" role="status"></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const ICONS = {
-  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  read: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
-  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>',
+const P = {
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  plus: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
-  move: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  brain: '<path d="M12 5a3 3 0 0 0-6 0 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0zM12 5a3 3 0 0 1 6 0 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 0z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   ask: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
   alert: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>',
-  check: '<path d="m5 12 5 5L20 7"/>',
 };
-const svg = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+const icon = n => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 
-// Map a tool call to a friendly label, icon and one-line detail (always set as text, never HTML).
+// Friendly wording for each tool call. Details are always inserted as text, never HTML.
 function describe(name, a = {}) {
   const n = String(name || '').replace(/^files(\.|__)/, '');
   switch (n) {
-    case 'list_files': return { icon: 'list', title: 'List folder', detail: a.path === '.' ? '(root)' : a.path };
-    case 'read_file': return { icon: 'read', title: 'Read file', detail: a.path };
-    case 'create_directory': return { icon: 'folder', title: 'Create folder', detail: a.path + '/' };
-    case 'delete_directory': return { icon: 'trash', title: 'Remove empty folder', detail: a.path };
-    case 'move_file': return { icon: 'move', title: 'Move file', detail: `${a.from}  →  ${a.to}` };
-    case 'move_to_confidential': return { icon: 'lock', title: 'Move to Confidential', detail: `${a.from}  →  Confidential/`, cls: 'tool-move_to_confidential' };
-    case 'memory_search': return { icon: 'brain', title: 'Recall preferences', detail: a.query || '', cls: 'tool-memory' };
-    case 'memory_remember': return { icon: 'brain', title: 'Save preference', detail: a.summary || '', cls: 'tool-memory' };
-    case 'memory_read': case 'memory_update': case 'memory_forget':
-      return { icon: 'brain', title: n.replace('memory_', 'Memory: '), detail: a.summary || a.id || '', cls: 'tool-memory' };
-    case 'ask_user': return { icon: 'ask', title: 'Ask you a question', detail: a.question || '', cls: 'tool-ask' };
-    default: return { icon: 'info', title: n, detail: JSON.stringify(a) };
+    case 'list_files': return { i: 'folder', t: 'Looking inside a folder', d: a.path === '.' ? '.' : a.path };
+    case 'read_file': return { i: 'eye', t: 'Reading a file', d: a.path };
+    case 'create_directory': return { i: 'plus', t: 'Creating a folder', d: a.path + '/' };
+    case 'delete_directory': return { i: 'trash', t: 'Removing an empty folder', d: a.path };
+    case 'move_file': return { i: 'arrow', t: 'Moving a file', d: `${a.from} → ${a.to}`, move: true };
+    case 'move_to_confidential': return { i: 'lock', t: 'Moving to Confidential', d: `${a.from} → Confidential/${a.from}`, c: 'lock', move: true };
+    case 'memory_search': return { i: 'spark', t: 'Recalling your preferences', d: a.query, c: 'mem' };
+    case 'memory_remember': return { i: 'spark', t: 'Remembering your preference', d: a.summary, c: 'mem' };
+    case 'ask_user': return { i: 'ask', t: 'Asking you a question', d: a.question, c: 'mem' };
+    default: return { i: 'info', t: n.replace(/_/g, ' '), d: JSON.stringify(a), c: n.startsWith('memory') ? 'mem' : '' };
   }
 }
 
-const rows = {}; let stats;
-function row({ icon, title, detail, cls = '' }, pending) {
-  const li = el('li', cls);
-  const ico = el('div', 'ico'); ico.innerHTML = svg(icon);
-  const body = el('div', 'body'); body.append(el('div', 'title', title));
-  if (detail) body.append(el('div', 'detail', detail));
-  li.append(ico, body);
-  if (pending) { const s = el('div', 'state'); s.innerHTML = '<div class="spinner"></div>'; li.append(s); }
-  $('activityTitle').hidden = false;
-  $('timeline').prepend(li);
-  return li;
+const rows = {};
+function add({ i, t, d, c = '' }, status) {
+  const item = el('div', 'item ' + c);
+  const ic = el('div', 'ic'); ic.innerHTML = icon(i);
+  const tx = el('div', 'tx'); tx.append(el('div', 't', t)); if (d) tx.append(el('div', 'd', d));
+  item.append(ic, tx);
+  if (status != null) item.append(el('div', 's', status));
+  $('list').prepend(item);
+  return item;
 }
-const note = (text, kind = '') => row({ icon: kind === 'error' ? 'alert' : kind === 'warn' ? 'lock' : 'info', title: text, cls: 'note ' + kind });
+const note = (text, kind = '') => add({ i: kind === 'error' ? 'alert' : kind === 'warn' ? 'lock' : 'info', t: text, c: 'note ' + kind });
 
-function setStatus(text, kind) {
-  const b = $('badge'); b.className = 'badge ' + (kind || '');
-  b.innerHTML = kind ? svg(kind === 'ok' ? 'check' : 'alert').replace('<svg', '<svg width="14" height="14"') : '<div class="spinner"></div>';
-  b.append(document.createTextNode(text));
-  $('status').classList.add('show');
+function setState(headline, label, kind) {
+  if (headline) $('headline').textContent = headline;
+  $('state').className = 'dot ' + (kind || ''); $('state').textContent = label;
 }
-function bump(key) { stats[key]++; $(key).textContent = stats[key]; }
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); }
+function settle(card, actions, text) { actions.replaceWith(el('div', 'result', text)); setTimeout(() => { card.remove(); setState('Tidying up…', 'Working', 'run'); }, 1600); }
 
 function showApproval(m) {
   const from = m.args && m.args.from;
-  const card = el('div', 'prompt approval');
-  const h = el('h3'); h.innerHTML = svg('lock').replace('<svg', '<svg width="16" height="16"'); h.append('Approval needed');
+  const card = el('div', 'prompt');
   const p = el('p'); p.append('Move '); p.append(el('code', '', from)); p.append(' into '); p.append(el('code', '', 'Confidential/'));
   p.append('? It is named env / *key or contains API keys.');
   const actions = el('div', 'actions');
-  const yes = el('button', 'primary', 'Approve'), no = el('button', 'secondary', 'Deny');
+  const yes = el('button', 'ok', 'Approve'), no = el('button', 'plain', 'Deny');
   const answer = async allow => {
     yes.disabled = no.disabled = true;
     await fetch('/api/approve', { method: 'POST', body: JSON.stringify({ id: m.id, allow }) });
-    actions.replaceWith(el('div', 'result', allow ? '✓ Approved' : '✕ Denied — file stays where it is'));
-    setTimeout(() => card.remove(), 1800);
+    settle(card, actions, allow ? 'Approved' : 'Denied. The file stays where it is.');
   };
   yes.onclick = () => answer(true); no.onclick = () => answer(false);
-  actions.append(yes, no); card.append(h, p, actions);
-  $('prompts').append(card); setStatus('Waiting for your approval');
-  yes.focus();
+  actions.append(yes, no); card.append(el('b', '', 'Your approval is needed'), p, actions);
+  $('prompts').append(card); setState('Waiting for you', 'Needs approval', 'wait'); yes.focus();
 }
 
 function showQuestion(m) {
-  const card = el('div', 'prompt question');
-  const h = el('h3'); h.innerHTML = svg('ask').replace('<svg', '<svg width="16" height="16"'); h.append('Your preference');
-  const p = el('p', '', m.question);
-  const opts = el('div', 'options');
+  const card = el('div', 'prompt q');
+  const opts = el('div', 'opts');
   const btns = (m.options || []).map(o => {
-    const b = el('button', '', o);
+    const b = el('button', 'plain', o);
     b.onclick = async () => {
       btns.forEach(x => x.disabled = true);
       await fetch('/api/answer', { method: 'POST', body: JSON.stringify({ id: m.id, answer: o }) });
-      opts.replaceWith(el('div', 'result', '✓ ' + o));
-      setTimeout(() => card.remove(), 1800);
+      settle(card, opts, 'You chose: ' + o);
     };
     return b;
   });
-  opts.append(...btns); card.append(h, p, opts);
-  $('prompts').append(card); setStatus('Waiting for your answer');
+  opts.append(...btns); card.append(el('b', '', 'How do you like it?'), el('p', '', m.question), opts);
+  $('prompts').append(card); setState('Waiting for you', 'Needs an answer', 'wait');
 }
 
 $('forget').onclick = async () => {
   const r = await fetch('/api/forget-preferences', { method: 'POST' });
-  toast(r.ok ? 'Saved preferences forgotten' : 'Busy — try again when the run ends');
+  toast(r.ok ? 'Saved preferences forgotten' : 'Busy. Try again when the run ends');
 };
-
 $('go').onclick = () => { $('confirmDir').textContent = '~/' + $('dir').value.replace(/^~\//, ''); $('confirm').classList.add('show'); $('start').focus(); };
 $('cancel').onclick = () => $('confirm').classList.remove('show');
 $('dir').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
@@ -242,9 +237,8 @@ $('dir').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click
 $('start').onclick = async () => {
   $('confirm').classList.remove('show');
   $('go').disabled = $('forget').disabled = true;
-  $('timeline').textContent = ''; $('prompts').textContent = ''; $('summary').classList.remove('show');
-  stats = { nCalls: 0, nMoved: 0, nConf: 0 }; for (const k in stats) $(k).textContent = 0;
-  setStatus('Starting…');
+  $('list').textContent = ''; $('prompts').textContent = ''; $('summary').classList.remove('show');
+  setState('Getting started…', 'Working', 'run');
   let finished = false;
   try {
     const r = await fetch('/api/organize', { method: 'POST', body: JSON.stringify({ directory: $('dir').value }) });
@@ -255,31 +249,22 @@ $('start').onclick = async () => {
       buf += dec.decode(value, { stream: true }); let i;
       while ((i = buf.indexOf('\n')) >= 0) {
         const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
-        if (m.type === 'phase') setStatus(m.text);
+        if (m.type === 'phase') setState('Tidying up…', 'Working', 'run');
         else if (m.type === 'log') note(m.text, /Denied|Left in place/.test(m.text) ? 'warn' : '');
-        else if (m.type === 'error') { note(m.text, 'error'); setStatus('Stopped', 'err'); finished = true; }
-        else if (m.type === 'done') { setStatus(m.text, 'ok'); finished = true; }
-        else if (m.type === 'summary') { $('summaryText').textContent = m.text; $('summary').classList.add('show'); }
-        else if (m.type === 'tool_start') {
-          if (rows[m.id]) continue;
-          const d = describe(m.name, m.args);
-          rows[m.id] = { li: row(d, true), name: d.title };
-          bump('nCalls'); if (/^Move/.test(d.title) || d.title === 'Move to Confidential') setStatus('Organizing…');
+        else if (m.type === 'error') { note(m.text, 'error'); setState('Something went wrong', 'Stopped', 'err'); finished = true; }
+        else if (m.type === 'done') {
+          finished = true;
+          setState(/denied/i.test(m.text) ? 'Almost everything is in its place' : 'Everything is in its place', 'Complete', 'ok');
         }
-        else if (m.type === 'tool_done' && rows[m.id]) {
-          const { li, name } = rows[m.id]; const s = li.querySelector('.state');
-          if (s && !s.classList.contains('done')) {
-            s.classList.add('done'); s.innerHTML = svg('check').replace('<svg', '<svg width="16" height="16"');
-            if (name === 'Move file') bump('nMoved');
-            if (name === 'Move to Confidential') { bump('nMoved'); bump('nConf'); }
-          }
-        }
+        else if (m.type === 'summary') { $('summary').textContent = m.text; $('summary').classList.add('show'); }
+        else if (m.type === 'tool_start') { if (!rows[m.id]) rows[m.id] = add(describe(m.name, m.args), 'Working'); }
+        else if (m.type === 'tool_done' && rows[m.id]) rows[m.id].querySelector('.s').textContent = 'Done';
         else if (m.type === 'approval') showApproval(m);
         else if (m.type === 'question') showQuestion(m);
       }
     }
-    if (!finished) setStatus('Connection closed', 'err');
-  } catch (e) { note(e.message, 'error'); setStatus('Stopped', 'err'); }
+    if (!finished) setState('Connection closed', 'Stopped', 'err');
+  } catch (e) { note(e.message, 'error'); setState('Something went wrong', 'Stopped', 'err'); }
   $('go').disabled = $('forget').disabled = false;
 };
 </script>
