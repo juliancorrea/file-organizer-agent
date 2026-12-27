@@ -11,9 +11,21 @@ input{width:60%;padding:.5rem}button{padding:.5rem 1rem}
 <h1>File Organizer Agent</h1>
 <p>Directory (inside your home folder):</p>
 <input id="dir" value="Downloads/"> <button id="go">Organize</button>
+<p><button id="forget" style="font-size:12px;padding:.25rem .5rem">Forget saved preferences</button></p>
 <div id="out"></div><ul id="tools"></ul><div id="summary"></div>
 <script>
 const $=id=>document.getElementById(id), items={};
+function showQuestion(m){
+  const card=document.createElement('div');card.className='card';
+  const p=document.createElement('p');p.textContent=m.question;card.append(p);
+  const btns=m.options.map(o=>{const b=document.createElement('button');b.textContent=o;
+    b.onclick=async()=>{btns.forEach(x=>x.disabled=true);
+      await fetch('/api/answer',{method:'POST',body:JSON.stringify({id:m.id,answer:o})});
+      p.textContent+=' — '+o};return b});
+  card.append(...btns);$('out').append(card);
+}
+$('forget').onclick=async()=>{if(!confirm('Forget all saved organizing preferences?'))return;
+  const r=await fetch('/api/forget-preferences',{method:'POST'});alert(r.ok?'Preferences forgotten':'Busy, try later')};
 function showApproval(m){
   const card=document.createElement('div');card.className='card';
   const p=document.createElement('p');p.textContent='Approve moving "'+(m.args&&m.args.from)+'" into Confidential/? (it is named env/*key or contains API keys)';
@@ -42,7 +54,8 @@ $('go').onclick=async()=>{
         else if(m.type==='tool_start'){const li=document.createElement('li');li.className='run';
           li.textContent=m.name+' '+JSON.stringify(m.args);items[m.id]=li;$('tools').append(li)}
         else if(m.type==='tool_done'&&items[m.id])items[m.id].className='done';
-        else if(m.type==='approval')showApproval(m);}}
+        else if(m.type==='approval')showApproval(m);
+        else if(m.type==='question')showQuestion(m);}}
   }catch(e){add('Error: '+e.message,'err')}
   $('go').disabled=false;
 };
