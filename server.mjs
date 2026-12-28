@@ -65,11 +65,9 @@ async function organize(directory, emit) {
   let harness;
   try {
     emit({ type: 'phase', text: 'Agent organizing files' });
-    console.log('stage: start');
     harness = await Harness.start({ stateDir, sandbox: 'off' });
     await harness.setModelProvider({ name: provider, api: anthropic ? 'anthropic' : 'responses',
       credentials: { apiKeyEnv, storage: 'memory' } });
-    console.log('stage: registerTools');
     await harness.registerTools(await fileTools(directory, a => emit({ type: 'tool_start',
       id: a.callId, name: a.name, args: a.args }), EXCLUDED));
     const agent = harness.createAgent({
@@ -82,7 +80,6 @@ async function organize(directory, emit) {
       approvals: { mode: 'only', tools: ['files.move_to_confidential'] },
       limits: { maxModelCalls: 200, maxOutputTokens: 100000, maxOutputTokensPerCall: 4096, summaryTokens: 512 },
     });
-    console.log('stage: agent.ready');
     await agent.ready();
     // Work in small batches, each in a fresh session, so the context never grows
     // large enough for the provider to reject it.
@@ -206,7 +203,7 @@ http.createServer(async (req, res) => {
       // A closed page can never approve: deny whatever is waiting.
       res.on('close', denyAllPending);
       try { await organize(await resolveDirectory(JSON.parse(body || '{}').directory), emit); }
-      catch (e) { console.error(e, e.cause, e.details); emit({ type: 'error', text: e.message }); }
+      catch (e) { console.error(e); emit({ type: 'error', text: e.message }); }
       finally { busy = false; res.end(); }
       return;
     }
