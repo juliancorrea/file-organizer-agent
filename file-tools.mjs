@@ -6,7 +6,7 @@ export const CONFIDENTIAL_DIR = 'Confidential';
 
 // Application-level scope for an app-owned demo directory. This is not OS
 // isolation: no other process should concurrently replace directory entries.
-export async function fileTools(directory, activity = () => {}, exclude = []) {
+export async function fileTools(directory, activity = () => {}, exclude = [], { onCreateDirectory = () => {} } = {}) {
   const root = await realpath(directory);
   const excluded = path => exclude.some(ex => path === ex || path.startsWith(ex + sep));
   if (!(await lstat(root)).isDirectory()) throw Error('Expected a directory');
@@ -75,6 +75,7 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
     create_directory: tool('create_directory', 'Create one subdirectory. Requires approval.',
       schema({ path: string }), async ({ path }) => {
         await mkdir(await scoped(path, { missingLeaf: true }));
+        onCreateDirectory(path);
         return { created: path };
       }),
     delete_directory: tool('delete_directory', 'Remove an empty subdirectory only. Requires approval.',
@@ -120,4 +121,24 @@ export async function fileTools(directory, activity = () => {}, exclude = []) {
         }
         return { moved: { from, to } };
   }
+}
+
+// Removes the given folders (relative to root) if they ended up empty, deepest
+// first. Used to clean up folders the agent created but never filled.
+export async function removeEmptyFolders(directory, paths) {
+  const root = await realpath(directory);
+  const removed = [];
+  const sorted = [...new Set(paths)].sort((a, b) => b.split('/').length - a.split('/').length);
+  for (const path of sorted) {
+    const target = resolve(root, path);
+    const rel = relative(root, target);
+    if (!rel || rel.startsWith('..') || isAbsolute(rel)) continue;
+    try {
+      const stat = await lstat(target);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) continue;
+      await rmdir(target); // fails unless empty
+      removed.push(path);
+    } catch { /* missing or not empty: keep */ }
+  }
+  return removed;
 }

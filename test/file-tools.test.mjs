@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileTools } from '../file-tools.mjs';
+import { fileTools, removeEmptyFolders } from '../file-tools.mjs';
 
 let root, tools;
 const ctx = { signal: new AbortController().signal, progress: async () => {} };
@@ -66,4 +66,23 @@ test('only removes empty folders, never the root', async () => {
   assert.ok((await call('delete_directory', { path: '.' })).error);
   await call('create_directory', { path: 'Empty' });
   assert.deepEqual(await call('delete_directory', { path: 'Empty' }), { removed: 'Empty' });
+});
+
+test('reports folders it creates and cleans up only the empty ones', async () => {
+  const created = [];
+  const { tools: tracked } = await fileTools(root, undefined, [], { onCreateDirectory: p => created.push(p) });
+  const run = (name, args) => tracked[name].execute(args, ctx);
+  await run('create_directory', { path: 'Documents' });
+  await run('create_directory', { path: 'Code' });
+  await run('create_directory', { path: 'Code/Scripts' });
+  await run('create_directory', { path: 'Existing' }); // already exists: not reported
+  await run('move_file', { from: 'notes.txt', to: 'Documents/notes.txt' });
+  assert.deepEqual(created, ['Documents', 'Code', 'Code/Scripts']);
+  assert.deepEqual(await removeEmptyFolders(root, created), ['Code/Scripts', 'Code']);
+  const left = (await readdir(root)).sort();
+  assert.ok(left.includes('Documents') && left.includes('Existing') && !left.includes('Code'));
+});
+
+test('removeEmptyFolders ignores paths outside the root', async () => {
+  assert.deepEqual(await removeEmptyFolders(root, ['..', '../x', '', '/tmp']), []);
 });

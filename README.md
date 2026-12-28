@@ -61,7 +61,7 @@ Open http://127.0.0.1:3000. The app moves real files, so try it on a test folder
 npm test
 ```
 
-11 tests with `node:test`, covering the guardrails and the file tools. They don't call a model.
+13 tests with `node:test`, covering the guardrails and the file tools. They don't call a model.
 
 ### Limitations
 
@@ -108,7 +108,7 @@ Variáveis: `MODEL_ID` (padrão `gpt-5.5`), `MODEL_API` (`anthropic` para usar C
 npm test
 ```
 
-11 testes com `node:test`, cobrindo os guardrails e as ferramentas de arquivo. Não chamam o modelo.
+13 testes com `node:test`, cobrindo os guardrails e as ferramentas de arquivo. Não chamam o modelo.
 
 ### Limitações
 
