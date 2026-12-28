@@ -45,10 +45,16 @@ async function resolveDirectory(input) {
   let d = (input || 'Downloads/').trim();
   if (d.startsWith('~')) d = join(homedir(), d.slice(1));
   else if (!d.startsWith('/')) d = join(homedir(), d);
-  d = await realpath(resolve(d));
+  const shown = resolve(d).startsWith(homedir() + sep) ? '~/' + resolve(d).slice(homedir().length + 1) : resolve(d);
+  try { d = await realpath(resolve(d)); }
+  catch (error) {
+    if (error.code === 'ENOENT') throw Error(`Folder not found: ${shown}. Check the name or use Browse to pick one.`);
+    if (error.code === 'EACCES') throw Error(`No permission to open ${shown}.`);
+    throw Error(`Cannot open ${shown}.`);
+  }
   const home = await realpath(homedir());
   if (d === home || !d.startsWith(home + sep)) throw Error('Directory must be a folder inside your home directory');
-  if (!(await lstat(d)).isDirectory()) throw Error('Not a directory');
+  if (!(await lstat(d)).isDirectory()) throw Error(`${shown} is a file, not a folder.`);
   if (isExcluded(d)) throw Error('This directory is excluded from organizing');
   return d;
 }
@@ -165,6 +171,21 @@ async function organize(directory, emit) {
 let busy = false;
 http.createServer(async (req, res) => {
   try {
+    if (req.method === 'GET' && req.url.startsWith('/api/folders')) {
+      // Folder picker: lists subfolders of a folder inside the home directory.
+      const home = await realpath(homedir());
+      const rel = new URL(req.url, 'http://x').searchParams.get('path') || '';
+      try {
+        const dir = await realpath(resolve(home, rel));
+        if (dir !== home && !dir.startsWith(home + sep)) throw Error('Outside home');
+        const entries = await readdir(dir, { withFileTypes: true });
+        const folders = entries.filter(e => e.isDirectory() && !e.name.startsWith('.') && !isExcluded(join(dir, e.name)))
+          .map(e => e.name).sort((x, y) => x.localeCompare(y)).slice(0, 500);
+        const path = dir === home ? '' : dir.slice(home.length + 1);
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(JSON.stringify({ path, folders, selectable: dir !== home && !isExcluded(dir) }));
+      } catch { res.writeHead(400); return res.end('Cannot open that folder'); }
+    }
     if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(await readFile(new URL('./public/index.html', import.meta.url)));

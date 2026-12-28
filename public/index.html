@@ -37,6 +37,19 @@ button:disabled{opacity:.5;cursor:default}
 .go{display:inline-flex;align-items:center;gap:14px;background:var(--green);color:#fff;font-weight:600;padding:0 26px;min-height:52px}
 .go:hover:not(:disabled){background:var(--green-hover)}
 .plain{background:var(--card);border-color:var(--line);color:var(--text);padding:8px 16px;font-size:14px}
+.browse{background:var(--card);border-color:var(--line);color:var(--text);padding:0 18px;min-height:52px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.browse:hover:not(:disabled){background:var(--soft)}
+.picker{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.picker.show{display:block}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 14px;background:var(--soft);font-size:13px;border-bottom:1px solid var(--line)}
+.crumbs button{background:none;border:0;padding:2px 6px;border-radius:6px;color:var(--green);font-weight:600;font-size:13px}
+.crumbs button:hover{background:var(--card)}.crumbs span{color:var(--faint)}
+.folders{max-height:260px;overflow-y:auto}
+.folders button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px;color:var(--text);font-size:14px}
+.folders button:hover{background:var(--soft)}
+.folders .empty{padding:14px;color:var(--faint);font-size:13px}
+.pick-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:var(--soft)}
+.pick-actions .use{background:var(--green);color:#fff;padding:8px 16px;font-size:14px;font-weight:600}
 .plain:hover:not(:disabled){background:var(--soft)}
 .local{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--faint)}
 .local span{display:inline-flex;align-items:center;gap:6px}
@@ -107,7 +120,13 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0 24px}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         <input id="dir" value="Downloads/" spellcheck="false" autocomplete="off">
       </div>
+      <button id="browse" class="browse" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Browse</button>
       <button id="go" class="go">Organize <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+    </div>
+    <div id="picker" class="picker">
+      <div id="crumbs" class="crumbs"></div>
+      <div id="folders" class="folders"></div>
+      <div class="pick-actions"><button id="pickCancel" class="plain" type="button">Cancel</button><button id="pickUse" class="use" type="button">Use this folder</button></div>
     </div>
     <div class="local">
       <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your files stay local. Moves into Confidential/ always ask you first.</span>
@@ -230,13 +249,42 @@ $('forget').onclick = async () => {
   const r = await fetch('/api/forget-preferences', { method: 'POST' });
   toast(r.ok ? 'Saved preferences forgotten' : 'Busy. Try again when the run ends');
 };
-$('go').onclick = () => { $('confirmDir').textContent = '~/' + $('dir').value.replace(/^~\//, ''); $('confirm').classList.add('show'); $('start').focus(); };
+$('go').onclick = () => { $('picker').classList.remove('show'); $('confirmDir').textContent = '~/' + $('dir').value.replace(/^~\//, ''); $('confirm').classList.add('show'); $('start').focus(); };
 $('cancel').onclick = () => $('confirm').classList.remove('show');
 $('dir').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 
+// Folder picker. Browsers can't hand a page a real folder path, so the server
+// lists folders inside the home directory and the page lets you click through them.
+let pickPath = '';
+async function openFolder(path) {
+  const r = await fetch('/api/folders?path=' + encodeURIComponent(path));
+  if (!r.ok) { toast('Cannot open that folder'); return; }
+  const data = await r.json(); pickPath = data.path;
+  const crumbs = $('crumbs'); crumbs.textContent = '';
+  const parts = data.path ? data.path.split('/') : [];
+  const crumb = (label, to) => { const b = el('button', '', label); b.type = 'button'; b.onclick = () => openFolder(to); crumbs.append(b); };
+  crumb('~', '');
+  parts.forEach((p, i) => { crumbs.append(el('span', '', '/')); crumb(p, parts.slice(0, i + 1).join('/')); });
+  const list = $('folders'); list.textContent = '';
+  if (!data.folders.length) list.append(el('div', 'empty', 'No subfolders here.'));
+  for (const name of data.folders) {
+    const b = el('button'); b.type = 'button'; b.innerHTML = icon('folder'); b.append(name);
+    b.onclick = () => openFolder(data.path ? data.path + '/' + name : name);
+    list.append(b);
+  }
+  $('pickUse').disabled = !data.selectable;
+  $('pickUse').textContent = data.selectable ? 'Use "' + (parts[parts.length - 1]) + '"' : 'Pick a folder';
+}
+$('browse').onclick = () => {
+  const open = $('picker').classList.toggle('show');
+  if (open) { $('confirm').classList.remove('show'); openFolder($('dir').value.replace(/^~\/?/, '').replace(/\/+$/, '')).catch(() => openFolder('')); }
+};
+$('pickCancel').onclick = () => $('picker').classList.remove('show');
+$('pickUse').onclick = () => { $('dir').value = pickPath + '/'; $('picker').classList.remove('show'); };
+
 $('start').onclick = async () => {
   $('confirm').classList.remove('show');
-  $('go').disabled = $('forget').disabled = true;
+  $('go').disabled = $('forget').disabled = $('browse').disabled = true; $('picker').classList.remove('show');
   $('list').textContent = ''; $('prompts').textContent = ''; $('summary').classList.remove('show');
   setState('Getting started…', 'Working', 'run');
   let finished = false;
@@ -265,7 +313,7 @@ $('start').onclick = async () => {
     }
     if (!finished) setState('Connection closed', 'Stopped', 'err');
   } catch (e) { note(e.message, 'error'); setState('Something went wrong', 'Stopped', 'err'); }
-  $('go').disabled = $('forget').disabled = false;
+  $('go').disabled = $('forget').disabled = $('browse').disabled = false;
 };
 </script>
 </body>
