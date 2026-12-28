@@ -8,7 +8,7 @@ import { fileTools } from './file-tools.mjs';
 
 const PORT = Number(process.env.PORT || 3000);
 const anthropic = process.env.MODEL_API === 'anthropic';
-const MODEL = process.env.MODEL_ID || (anthropic ? 'claude-sonnet-5-5' : 'gpt-4.1');
+const MODEL = process.env.MODEL_ID || (anthropic ? 'claude-sonnet-5-5' : 'gpt-5.5');
 const provider = anthropic ? 'Anthropic' : 'OpenAI';
 const apiKeyEnv = anthropic ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY';
 const TOOLS = ['list_files', 'read_file', 'create_directory', 'delete_directory', 'move_file', 'move_to_confidential'].map(t => 'files.' + t);

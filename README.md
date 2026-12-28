@@ -41,7 +41,7 @@ Open http://127.0.0.1:3000. The app moves real files, so try it on a test folder
 
 | Variable | Default | |
 | --- | --- | --- |
-| `MODEL_ID` | `gpt-4.1` | Model |
+| `MODEL_ID` | `gpt-5.5` | Model |
 | `MODEL_API` | `openai` | `anthropic` to use Claude (`ANTHROPIC_API_KEY`) |
 | `PORT` | `3000` | Listens on 127.0.0.1 only |
 
@@ -90,7 +90,7 @@ npm start
 
 Abra http://127.0.0.1:3000. O app move arquivos de verdade, então teste primeiro em uma pasta de teste.
 
-Variáveis: `MODEL_ID` (padrão `gpt-4.1`), `MODEL_API` (`anthropic` para usar Claude com `ANTHROPIC_API_KEY`) e `PORT` (padrão `3000`, só em 127.0.0.1).
+Variáveis: `MODEL_ID` (padrão `gpt-5.5`), `MODEL_API` (`anthropic` para usar Claude com `ANTHROPIC_API_KEY`) e `PORT` (padrão `3000`, só em 127.0.0.1).
 
 ### Testes
 
