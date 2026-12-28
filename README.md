@@ -4,6 +4,11 @@
 
 [English](#english) · [Português](#português)
 
+> [!WARNING]
+> **Run this app only on test folders.** The agent moves real files and can remove empty folders. Use a separate folder containing only sample files or disposable copies.
+>
+> **Execute este aplicativo apenas em pastas de teste.** O agente move arquivos de verdade e pode excluir pastas vazias. Use uma pasta separada com apenas arquivos de exemplo ou cópias descartáveis.
+
 ![Before and after: loose files sorted into Archives, Confidential, Documents, Images and Installers](docs/before-after.png)
 
 | Approval before moving a file with an API key | Finished run |
@@ -47,7 +52,7 @@ echo "OPENAI_API_KEY=sk-..." > .env
 npm start
 ```
 
-Open http://127.0.0.1:3000. The app moves real files, so try it on a test folder first.
+Open http://127.0.0.1:3000. Select **only a test folder** before starting.
 
 | Variable | Default | |
 | --- | --- | --- |
@@ -98,7 +103,7 @@ echo "OPENAI_API_KEY=sk-..." > .env
 npm start
 ```
 
-Abra http://127.0.0.1:3000. O app move arquivos de verdade, então teste primeiro em uma pasta de teste.
+Abra http://127.0.0.1:3000. Selecione **apenas uma pasta de teste** antes de iniciar.
 
 Variáveis: `MODEL_ID` (padrão `gpt-5.5`), `MODEL_API` (`anthropic` para usar Claude com `ANTHROPIC_API_KEY`) e `PORT` (padrão `3000`, só em 127.0.0.1).
 
