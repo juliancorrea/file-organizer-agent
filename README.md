@@ -1,5 +1,7 @@
 # file-organizer-agent
 
+[![tests](https://github.com/juliancorrea/file-organizer-agent/actions/workflows/test.yml/badge.svg)](https://github.com/juliancorrea/file-organizer-agent/actions/workflows/test.yml)
+
 [English](#english) · [Português](#português)
 
 ![Before and after: loose files sorted into Archives, Confidential, Documents, Images and Installers](docs/before-after.png)

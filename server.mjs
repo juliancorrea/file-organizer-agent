@@ -114,7 +114,13 @@ async function organize(directory, emit) {
             const data = item.event.data ?? {};
             if (!String(data.name ?? '').startsWith('files')) emit({ type: 'tool_start', id: data.call_id, name: data.name, args: data.arguments ?? {} });
           }
-          if (item.summary?.type === 'tool_finished') emit({ type: 'tool_done', id: item.summary.callId });
+          if (item.summary?.type === 'tool_finished') {
+            // Report refusals (tools return { error }) so the UI doesn't show them as done.
+            const result = item.event.data?.result;
+            const error = result?.structuredContent?.error ?? (result?.isError ? 'Tool reported an error' : undefined)
+              ?? (item.event.data?.executed === false ? 'Not executed' : undefined);
+            emit({ type: 'tool_done', id: item.summary.callId, ...(error ? { error: String(error).slice(0, 300) } : {}) });
+          }
         }
         result = await stream.result();
         if (result.status !== 'interrupted') break;
