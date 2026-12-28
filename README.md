@@ -12,7 +12,7 @@
 
 ## English
 
-An example agent built with the [OpenWorker Harness SDK](https://github.com/andrewyng/openworker). It runs locally as a small web app: you pick a folder, and the agent moves the loose files at its root into subfolders. Files already inside a subfolder are left alone.
+An example agent built with the [OpenWorker Harness SDK](https://github.com/andrewyng/openworker/tree/main/harness). It runs locally as a small web app: you pick a folder, and the agent moves the loose files at its root into subfolders. Files already inside a subfolder are left alone.
 
 ### What it shows
 
@@ -72,7 +72,7 @@ npm test
 
 ## Português
 
-Um exemplo de agente feito com o [OpenWorker Harness SDK](https://github.com/andrewyng/openworker). Roda localmente como um pequeno app web: você escolhe uma pasta e o agente move os arquivos soltos na raiz dela para subpastas. O que já está dentro de uma subpasta não é alterado.
+Um exemplo de agente feito com o [OpenWorker Harness SDK](https://github.com/andrewyng/openworker/tree/main/harness). Roda localmente como um pequeno app web: você escolhe uma pasta e o agente move os arquivos soltos na raiz dela para subpastas. O que já está dentro de uma subpasta não é alterado.
 
 ### O que o exemplo mostra
 
