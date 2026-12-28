@@ -1,45 +1,35 @@
-# File Organizer Agent
+# file-organizer-agent
 
-A local web app where an AI agent tidies up a folder: it sorts every loose file into sensible subfolders, shows each tool call live, asks before touching anything sensitive, and remembers how you like things organized.
+[English](#english) · [Português](#português)
 
-Built with the [OpenWorker Harness SDK](https://openworker.com/docs/sdk/). The harness runs the agent loop; this app supplies the tools, the guardrails, the human-in-the-loop flow and the UI.
+## English
 
-<!-- Add a screenshot or GIF of a run here, e.g. docs/demo.gif -->
-<!-- ![Demo](docs/demo.gif) -->
+An example agent built with the [OpenWorker Harness SDK](https://openworker.com/docs/sdk/). It runs locally as a small web app: you pick a folder, and the agent moves the loose files at its root into subfolders. Files already inside a subfolder are left alone.
 
-## Features
+### What it shows
 
-- **Agent with custom file tools.** The model can only list a folder, read a file, create a folder, remove an empty folder and move a file. There is no shell tool. Every path is checked in code: it must stay inside the chosen folder, symlinks are rejected, files are never overwritten, and only loose files at the root are moved (existing subfolders are treated as already organized).
-- **Guardrails on file contents.**
-  - Files named `env` (`.env`, `env.local`, …) or ending in `key` can't be read at all.
-  - Every other file is scanned with regular expressions for API keys (OpenAI, Anthropic, AWS, GitHub, GitLab, Google, Slack, Stripe, PEM private keys and `api_key = "…"` assignments). Keys are replaced with `[REDACTED_API_KEY]` before the model sees the text, and the file is flagged as confidential.
-- **Human approval for sensitive moves.** Confidential files can only be moved by a dedicated tool, `move_to_confidential`, which pauses the agent until you click **Approve** or **Deny** in the browser. The regular move tool refuses confidential files, so the model can't skip the approval step. Closing the page counts as a denial.
-- **Memory of your preferences.** When there is more than one reasonable way to organize (by file type vs by project, for example), the agent asks at most two multiple-choice questions in the UI and saves your answer. Later runs recall it and don't ask again. A button clears saved preferences.
-- **Live activity feed.** Each tool call is streamed to the page as it starts and finishes, alongside approval and question cards and a final summary.
-- **Robust on large folders.** Work is split into batches of 25 files, each in a fresh agent session, so the context stays small. If the model keeps failing, the run stops without moving anything instead of dumping files into a catch-all folder.
+- **Custom tools.** The agent gets five tools: list a folder, read a file, create a folder, remove an empty folder, move a file. There is no shell tool. Path checks run in code: no leaving the chosen folder, no symlinks, no overwriting.
+- **Guardrails.** Files named `env` (`.env`, `env.local`, ...) or ending in `key` can't be read. Other files are scanned with regular expressions for API keys. Keys are replaced with `[REDACTED_API_KEY]` before the model sees the text, and the file is marked confidential.
+- **Human approval.** Confidential files can only be moved to `Confidential/` through a separate tool that waits for Approve/Deny in the browser. The normal move tool refuses those files.
+- **Memory.** If there's more than one sensible way to organize (by type or by project, for example), the agent asks up to two multiple-choice questions and saves the answer. Later runs use the saved preference.
+- **Streaming.** Each tool call shows up in the page when it starts and when it finishes.
 
-## How it works
+### How it works
 
 ```mermaid
 flowchart LR
-  B[Browser UI<br/>public/index.html] -- "POST /api/organize<br/>(NDJSON stream)" --> S[Node server<br/>server.mjs]
-  B -- "POST /api/approve<br/>POST /api/answer" --> S
-  S -- "Harness SDK" --> H[OpenWorker harness<br/>managed Rust process]
-  H -- "model calls" --> M[(LLM provider)]
-  H -- "tool calls" --> T[File tools<br/>file-tools.mjs]
-  T --> G[Guardrails<br/>guardrails.mjs]
+  B[Browser] -- NDJSON stream --> S[Node server]
+  S -- SDK --> H[OpenWorker harness]
+  H --> M[(LLM)]
+  H --> T[File tools + guardrails]
   T --> F[(Chosen folder)]
-  H --> D[(state/<br/>sessions + memory)]
 ```
 
-1. The browser posts the folder name. The server streams progress back as newline-delimited JSON.
-2. The server starts the harness, registers the file tools and creates the agent: built-in memory on, questions on, approval required only for `move_to_confidential`.
-3. For each batch of loose files, a new session is sent a prompt listing them. When the run pauses for an approval or a question, the server forwards it to the browser, waits for your click, responds to the harness and resumes the same run.
-4. If a few files are still loose after the agent finishes, they go to `Other/`, except confidential files and files whose move you denied.
+`server.mjs` starts the harness, registers the tools in `file-tools.mjs` and runs the agent in batches of 25 files, one session per batch. When the agent pauses for an approval or a question, the server sends it to the browser, waits for the answer and resumes the run. `guardrails.mjs` has the name rules and the API-key patterns.
 
-## Run it
+### Run
 
-Requires Node.js 20+ and an OpenAI or Anthropic API key.
+Node.js 20+ and an OpenAI or Anthropic API key.
 
 ```sh
 npm install
@@ -47,50 +37,76 @@ echo "OPENAI_API_KEY=sk-..." > .env
 npm start
 ```
 
-Open http://127.0.0.1:3000, pick a folder inside your home directory (default `Downloads/`) and click **Organize**.
+Open http://127.0.0.1:3000. The app moves real files, so try it on a test folder first.
 
-| Variable | Default | Purpose |
+| Variable | Default | |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | (none) | Key for the default provider |
-| `MODEL_ID` | `gpt-4.1` | Model to use |
-| `MODEL_API` | `openai` | Set to `anthropic` to use Claude (needs `ANTHROPIC_API_KEY`) |
-| `PORT` | `3000` | HTTP port (the server only listens on 127.0.0.1) |
+| `MODEL_ID` | `gpt-4.1` | Model |
+| `MODEL_API` | `openai` | `anthropic` to use Claude (`ANTHROPIC_API_KEY`) |
+| `PORT` | `3000` | Listens on 127.0.0.1 only |
 
-> **Heads up:** the app really moves files. Try it on a test folder before your real `Downloads/`.
-
-## Tests
+### Tests
 
 ```sh
 npm test
 ```
 
-11 tests with Node's built-in test runner. They cover the guardrails (blocked names, redaction of each key format, no false positives on plain text, binary files) and the file tools (path escapes, symlinks, excluded folders, no overwrites, root-only moves, the confidential-only move path, empty-folder removal). They don't call a model.
+11 tests with `node:test`, covering the guardrails and the file tools. They don't call a model.
 
-## Project structure
+### Limitations
 
+- Regex key detection is not a complete secret scanner.
+- Not storing secrets in memory is an instruction to the model, not enforced in code.
+- Path checks are not an OS sandbox.
+- Local, single user, no authentication.
+
+---
+
+## Português
+
+Um exemplo de agente feito com o [OpenWorker Harness SDK](https://openworker.com/docs/sdk/). Roda localmente como um pequeno app web: você escolhe uma pasta e o agente move os arquivos soltos na raiz dela para subpastas. O que já está dentro de uma subpasta não é alterado.
+
+### O que o exemplo mostra
+
+- **Ferramentas próprias.** O agente tem cinco ferramentas: listar pasta, ler arquivo, criar pasta, remover pasta vazia e mover arquivo. Não há acesso a shell. As verificações de caminho ficam no código: não sai da pasta escolhida, não segue links simbólicos e não sobrescreve arquivos.
+- **Guardrails.** Arquivos chamados `env` (`.env`, `env.local`, ...) ou terminados em `key` não podem ser lidos. Os demais são verificados com expressões regulares em busca de chaves de API. As chaves viram `[REDACTED_API_KEY]` antes de o modelo ver o texto, e o arquivo é marcado como confidencial.
+- **Aprovação humana.** Arquivos confidenciais só vão para `Confidential/` por uma ferramenta separada, que espera Approve/Deny no navegador. A ferramenta normal de mover recusa esses arquivos.
+- **Memória.** Se houver mais de um jeito razoável de organizar (por tipo ou por projeto, por exemplo), o agente faz até duas perguntas de múltipla escolha e salva a resposta. Nas próximas execuções ele usa a preferência salva.
+- **Streaming.** Cada chamada de ferramenta aparece na página quando começa e quando termina.
+
+### Como funciona
+
+`server.mjs` inicia o harness, registra as ferramentas de `file-tools.mjs` e executa o agente em lotes de 25 arquivos, uma sessão por lote. Quando o agente pausa para uma aprovação ou pergunta, o servidor envia ao navegador, espera a resposta e retoma a execução. `guardrails.mjs` tem as regras de nome e os padrões de chave de API. O diagrama está na seção em inglês.
+
+### Como rodar
+
+Node.js 20+ e uma chave da OpenAI ou da Anthropic.
+
+```sh
+npm install
+echo "OPENAI_API_KEY=sk-..." > .env
+npm start
 ```
-server.mjs         HTTP server, agent setup, batching, approval/question loop
-file-tools.mjs     Scoped filesystem tools exposed to the agent
-guardrails.mjs     Blocked names, API-key detection and redaction
-public/index.html  Single-page UI (no build step)
-test/              node:test suites
+
+Abra http://127.0.0.1:3000. O app move arquivos de verdade, então teste primeiro em uma pasta de teste.
+
+Variáveis: `MODEL_ID` (padrão `gpt-4.1`), `MODEL_API` (`anthropic` para usar Claude com `ANTHROPIC_API_KEY`) e `PORT` (padrão `3000`, só em 127.0.0.1).
+
+### Testes
+
+```sh
+npm test
 ```
 
-## Design decisions
+11 testes com `node:test`, cobrindo os guardrails e as ferramentas de arquivo. Não chamam o modelo.
 
-- **Guardrails live in the tools, not in the prompt.** The prompt explains the rules, but the code enforces them, so a confused or prompt-injected model still can't read a blocked file or skip an approval.
-- **Tools return refusals instead of throwing.** A thrown callback error fails the whole harness turn. Returning `{ error }` lets the model read the reason and pick another action, like switching to `move_to_confidential`.
-- **No harness workspace.** The harness refuses a workspace that contains the app itself, which broke organizing `Downloads/` while the project lived there. The tools enforce the folder scope on their own.
-- **The project folder is always excluded**, computed from where the app lives, so the agent can never reorganize its own source.
+### Limitações
 
-## Limitations
+- A detecção de chaves por regex não é um scanner de segredos completo.
+- Não guardar segredos na memória é uma instrução ao modelo, não uma regra no código.
+- As verificações de caminho não são um sandbox do sistema operacional.
+- Local, um único usuário, sem autenticação.
 
-- Regex detection is a heuristic, not a full secret scanner. Unusual key formats can slip through.
-- Whether a situation is ambiguous enough to ask is the model's judgment.
-- "Don't store file contents or secrets in memory" is an instruction to the model, not enforced in code.
-- Path checks assume no other process is changing the folder at the same time. They are not an OS sandbox.
-- Single user, local only: no authentication, and preferences are global rather than per folder.
-
-## License
+## License / Licença
 
 [MIT](LICENSE)
