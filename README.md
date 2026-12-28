@@ -2,6 +2,14 @@
 
 [English](#english) · [Português](#português)
 
+![Before and after: loose files sorted into Archives, Confidential, Documents, Images and Installers](docs/before-after.png)
+
+| Approval before moving a file with an API key | Finished run |
+| --- | --- |
+| ![Approval card](docs/approval.png) | ![Finished run](docs/result.png) |
+
+<sub>Sample folder with made-up file names. The before/after view is an illustration of the real result of that run.</sub>
+
 ## English
 
 An example agent built with the [OpenWorker Harness SDK](https://openworker.com/docs/sdk/). It runs locally as a small web app: you pick a folder, and the agent moves the loose files at its root into subfolders. Files already inside a subfolder are left alone.
